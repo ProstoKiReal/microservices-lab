@@ -6,7 +6,7 @@ from dishka import Provider, make_async_container, Container
 from dishka.integrations.fastapi import setup_dishka as fastapi_setup_dishka
 from dishka_faststream import setup_dishka as faststream_setup_dishka
 
-from notification_service.setup.config import Config, config
+from notification_service.setup.config import Config, get_config
 
 
 def crate_dishka_container(providers: Iterable[Provider], context: dict[Provider,Any]):
@@ -24,5 +24,5 @@ def create_faststream_dishka(app: FastStream, container: Container) -> None:
 
 def get_dishka_context():
     return {
-        Config: config,
+        Config: get_config(),
     }

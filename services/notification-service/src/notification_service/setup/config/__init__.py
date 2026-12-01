@@ -1,7 +1,7 @@
-from notification_service.setup.config.config import Config, config
+from notification_service.setup.config.config import Config, get_config
 
 
 __all__ = [
     "Config",
-    "config",
+    "get_config",
 ]

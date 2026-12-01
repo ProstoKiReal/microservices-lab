@@ -6,7 +6,7 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from notification_service.setup.config import config as cfg
+from notification_service.setup.config import get_config
 from notification_service.infrastructure.database.models.registry import mapper_registry
 
 import notification_service.infrastructure.database.models.settings
@@ -22,7 +22,7 @@ target_metadata = mapper_registry.metadata
 
 
 def run_migrations_offline() -> None:
-    url = cfg.db.URL
+    url = get_config().db.URL
     context.configure(
         url=url,
         target_metadata=target_metadata,
@@ -43,7 +43,7 @@ def do_run_migrations(connection: Connection) -> None:
 
 async def run_async_migrations() -> None:
     configuration = config.get_section(config.config_ini_section, {})
-    configuration["sqlalchemy.url"] = str(cfg.db.URL)
+    configuration["sqlalchemy.url"] = str(get_config().db.URL)
     connectable = async_engine_from_config(
         configuration,
         prefix="sqlalchemy.",
@@ -57,6 +57,11 @@ async def run_async_migrations() -> None:
 
 
 def run_migrations_online() -> None:
+    connection = config.attributes.get("connection")
+    if connection is not None:
+        do_run_migrations(connection)
+        return
+
     asyncio.run(run_async_migrations())
 
 

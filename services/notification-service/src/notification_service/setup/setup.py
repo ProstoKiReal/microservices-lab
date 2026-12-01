@@ -10,7 +10,7 @@ from notification_service.presentation.broker.routers import settings_router
 from notification_service.infrastructure.broker.broker import (
     create_rabbitmq_broker,
 )
-from notification_service.setup.config import config, Config
+from notification_service.setup.config import Config, get_config
 from notification_service.setup.di import (
     create_fastapi_dishka,
     create_faststream_dishka,
@@ -21,7 +21,10 @@ from notification_service.setup.di import (
 )
 
 
-def create_faststream_app(url: AmqpDsn = config.rabbitmq.URL) -> FastStream:
+def create_faststream_app(url: AmqpDsn | None = None) -> FastStream:
+    if url is None:
+        url = get_config().rabbitmq.URL
+
     broker = create_rabbitmq_broker(url)
     app = FastStream(broker)
     providers = get_providers()
